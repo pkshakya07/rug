@@ -1,0 +1,185 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rügen Fisch R&D Challenge — Mission Product Launch (v3)</title>
+  <link rel="stylesheet" href="assets/css/app.css?v=3" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="brand">
+      <span class="tag-sassnitz">SASSNITZ R&amp;D LAB</span>
+      <h1>Rügen Fisch R&amp;D Challenge</h1>
+    </div>
+    <div class="nav-actions">
+      <span id="mode-badge" class="pill-status">5-Player Simulator Ready</span>
+      <button id="btn-admin-open" class="btn btn-outline btn-sm">Admin CMS</button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <!-- SCREEN 1: WELCOME & QR INVITE -->
+    <section id="screen-welcome" class="panel-card">
+      <h2>Mission Product Launch</h2>
+      <p class="lead">Interactive 5-Player Product Development Simulator for Rügen Fisch, Hawesta &amp; European Retail Partners</p>
+
+      <div class="split-layout">
+        <div class="box">
+          <h3>1. Configure R&amp;D Team</h3>
+          <label>Developer Name
+            <input type="text" id="inp-name" value="Developer 1" placeholder="Enter your name" />
+          </label>
+          <label>Team PIN
+            <input type="text" id="inp-pin" value="RF2026" maxlength="8" placeholder="e.g. RF2026" />
+          </label>
+          <label>Select Product Mission
+            <select id="sel-mission"></select>
+          </label>
+          <div class="actions">
+            <button id="btn-solo-start" class="btn btn-orange">Launch 5-Player Solo Test</button>
+            <button id="btn-lobby-enter" class="btn btn-blue">Enter Multiplayer Lobby</button>
+          </div>
+          <p class="note">Use <strong>Launch 5-Player Solo Test</strong> to control all 5 team devices on one screen, or share the QR code for mobile teammates.</p>
+        </div>
+
+        <div class="box center-box">
+          <h3>2. Team QR Invite</h3>
+          <div id="qr-preview" class="qr-frame"></div>
+          <p class="note">Scan on mobile/tablet to join Team <strong id="lbl-qr-pin">RF2026</strong></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: 5-PLAYER LOBBY -->
+    <section id="screen-lobby" class="panel-card hidden">
+      <div class="flex-between">
+        <div>
+          <span class="kicker">TEAM PIN: <strong id="lbl-lobby-pin">RF2026</strong></span>
+          <h2 id="lbl-lobby-mission">Mission Title</h2>
+        </div>
+        <div id="qr-lobby" class="qr-frame small"></div>
+      </div>
+      <p class="lead">All 5 R&amp;D specialists must be connected before starting the product launch.</p>
+      <div id="lobby-slots" class="slots-grid"></div>
+      <div class="actions">
+        <button id="btn-add-bots" class="btn btn-outline">Fill Remaining Teammates</button>
+        <button id="btn-begin-stages" class="btn btn-blue" disabled>Start Mission (5/5 Ready)</button>
+      </div>
+    </section>
+
+    <!-- SCREEN 3: 11 INTERACTIVE STAGES -->
+    <section id="screen-stage" class="panel-card hidden">
+      <div class="hud-bar">
+        <div class="hud-cell"><span>STAGE</span><strong id="hud-stage">1 / 11</strong></div>
+        <div class="hud-cell"><span>TEAM SCORE</span><strong id="hud-score">0 / 1000</strong></div>
+        <div class="hud-cell"><span>SUBMISSIONS</span><strong id="hud-subs">0 / 5</strong></div>
+        <div class="hud-cell"><span>STAGE TIMER</span><strong id="hud-timer" class="accent-timer">01:30</strong></div>
+      </div>
+
+      <div class="progress-bar"><div id="progress-bar-fill" style="width:9%"></div></div>
+
+      <!-- Solo Simulator Device Switcher -->
+      <div id="device-switcher" class="switcher-bar hidden">
+        <span>Active Device:</span>
+        <div id="device-tabs" class="tabs-row"></div>
+        <button id="btn-bot-submit" class="btn btn-sm btn-outline">Auto-Submit Other 4 Teammates</button>
+      </div>
+
+      <div id="stage-workspace"></div>
+
+      <!-- Stage Evaluation Box -->
+      <div id="stage-result-box" class="result-card hidden">
+        <h3>Team Stage Evaluation</h3>
+        <div id="stage-result-text"></div>
+        <button id="btn-advance-stage" class="btn btn-blue">Continue to Next Stage &rarr;</button>
+      </div>
+    </section>
+
+    <!-- SCREEN 4: FINAL REPORT -->
+    <section id="screen-report" class="panel-card hidden">
+      <div class="flex-between">
+        <div>
+          <span class="kicker">FINAL R&amp;D LAUNCH DOSSIER</span>
+          <h2>Product Development Report</h2>
+        </div>
+        <div id="final-points" class="big-score">0 / 1000 PTS</div>
+      </div>
+
+      <div id="final-verdict-box" class="box" style="margin: 1rem 0;"></div>
+
+      <div class="table-scroll">
+        <table id="audit-table">
+          <thead>
+            <tr>
+              <th>Stage</th>
+              <th>Team Decision / Average</th>
+              <th>Target Standard</th>
+              <th>Points</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <div class="actions">
+        <button id="btn-csv-download" class="btn btn-orange">Download Full CSV Report</button>
+        <button id="btn-play-again" class="btn btn-outline">Start New Mission</button>
+      </div>
+    </section>
+
+    <!-- SCREEN 5: ADMIN CMS -->
+    <section id="screen-admin" class="panel-card hidden">
+      <div class="flex-between">
+        <h2>Administrator Mission &amp; Rule Editor</h2>
+        <button id="btn-admin-close" class="btn btn-outline">Back to Game</button>
+      </div>
+      <div id="admin-login-box" class="box" style="margin-top:1rem;">
+        <label>Administrator Password (Default: <code>admin2026</code>)
+          <input type="password" id="inp-admin-pw" placeholder="Enter password" />
+        </label>
+        <button id="btn-admin-unlock" class="btn btn-blue">Unlock Editor</button>
+      </div>
+      <div id="admin-cms-body" class="hidden" style="margin-top:1rem;">
+        <label>Edit Mission Rules, Target Ranges &amp; Image URLs (JSON):
+          <textarea id="txt-admin-json" rows="16" style="font-family:monospace;font-size:0.85rem;"></textarea>
+        </label>
+        <button id="btn-admin-save" class="btn btn-orange">Save &amp; Reload</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- GERMAN DEPARTMENTAL PRESSURE MESSENGER POPUP (AFTER SELECTION) -->
+  <div id="german-popup-backdrop" class="popup-backdrop hidden">
+    <div class="messenger-modal">
+      <div class="messenger-top">
+        <div id="popup-circle-avatar" class="circle-avatar">
+          <span id="popup-initials">EK</span>
+          <span id="popup-emoji" class="avatar-emoji">😡</span>
+        </div>
+        <div>
+          <span id="popup-dept-tag" class="dept-tag">Einkauf</span>
+          <h3 id="popup-sender-name">M. Weber · Leitung Einkauf</h3>
+          <span class="live-dot">● Eingehende Abteilungs-Reaktion auf eure Auswahl</span>
+        </div>
+      </div>
+
+      <div id="popup-german-msg" class="speech-bubble"></div>
+
+      <div class="reply-area">
+        <label for="popup-reply-text">Antwort des R&amp;D-Teams (mindestens <span id="popup-min-label">10</span> Zeichen zum Fortfahren):</label>
+        <textarea id="popup-reply-text" rows="3" placeholder="Schreibt hier eure Antwort..."></textarea>
+        <div class="reply-footer">
+          <span id="popup-char-status" class="char-counter">0 / 10 Zeichen erforderlich</span>
+          <button id="btn-popup-resume" class="btn btn-orange" disabled>Antwort senden &amp; fortfahren</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/js/data.js?v=3"></script>
+  <script src="assets/js/qr.js?v=3"></script>
+  <script src="assets/js/popups.js?v=3"></script>
+  <script src="assets/js/engine.js?v=3"></script>
+</body>
+</html>
